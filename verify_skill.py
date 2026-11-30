@@ -120,6 +120,8 @@ REQUIRED_FILES = [
     "guard/canonical.py", "guard/validate.py",
     "guard/evolve.py", "guard/selftest.py",
     "guard/golden.py", "guard/versions.py", "guard/evolve_cli.py",
+    "guard/manual.py",
+    "templates/manual-check-sheet.md",
     "evolve/README.md", "evolve/golden/schema.json", "evolve/golden/index.json",
     "evolve/golden/cases/G-001.json", "evolve/golden/cases/G-002.json",
     "evolve/golden/cases/G-003.json",
@@ -591,6 +593,62 @@ def check_evolve_whitelist() -> None:
         ok("进化白名单可解析", f"{len(ALLOWED_KEYS)} 个 A 类键")
 
 
+# ---------------------------------------------------------------- 14. 人工对照
+def _manual_module():
+    sys.path.insert(0, str(ROOT / "guard"))
+    import manual  # noqa: PLC0415
+    return manual
+
+
+def check_manual_fields() -> None:
+    """187 条规则的可核对字段：可能后果（RISK 108）+ 关联风险（PARAM 63）必须齐全。"""
+    try:
+        module = _manual_module()
+        stats = module.summary(module.load_rules(ROOT))
+    except Exception as exc:  # noqa: BLE001
+        fail("人工对照字段完整", "无法读取规则：" + str(exc))
+        return
+    expected = {"合同风险": 108, "数量配比": 16, "参数核实": 63}
+    if (
+        stats["total"] == 187
+        and stats["counts"] == expected
+        and stats["consequence_filled"] == 171
+    ):
+        ok("人工对照字段完整", "187 条；可能后果/影响 171 条")
+    else:
+        fail(
+            "人工对照字段完整",
+            "总数 %d；分布 %s；后果/影响 %d"
+            % (stats["total"], stats["counts"], stats["consequence_filled"]),
+        )
+
+
+def check_manual_levels() -> None:
+    """等级口径：RISK 必须有 高/中（待核验）/低，QTY 与 PARAM 不得预设等级。"""
+    try:
+        module = _manual_module()
+        records = module.load_rules(ROOT)
+    except Exception as exc:  # noqa: BLE001
+        fail("人工对照等级口径", "无法读取规则：" + str(exc))
+        return
+    errors = [e for e in module.validate(records) if "等级" in e]
+    if errors:
+        fail("人工对照等级口径", "；".join(errors[:5]))
+    else:
+        levels = sum(1 for r in records if r.get("level", "").strip())
+        ok("人工对照等级口径", "108 条风险等级合法；数量/参数不预设")
+
+
+def check_manual_sheet() -> None:
+    """人工对照表模板必须包含 15 列，顺序与列名固定。"""
+    module = _manual_module()
+    errors = module.validate_sheet(ROOT / "templates" / "manual-check-sheet.md")
+    if errors:
+        fail("人工对照表列一致", errors[0])
+    else:
+        ok("人工对照表列一致", "15 列")
+
+
 # ---------------------------------------------------------------- main
 def main() -> int:
     parser = argparse.ArgumentParser(description="结构一致性校验")
@@ -625,6 +683,9 @@ def main() -> int:
     check_manifest()
     check_golden()
     check_evolve_whitelist()
+    check_manual_fields()
+    check_manual_levels()
+    check_manual_sheet()
     if args.ledger:
         check_ledger(args.ledger)
 

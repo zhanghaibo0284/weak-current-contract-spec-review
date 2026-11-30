@@ -1,7 +1,7 @@
 ---
 name: weak-current-contract-spec-review
 description: 面向弱电/智能化/轨道交通机电集成项目的合同与技术规格书审查能力。对合同正文、技术规格书、设备材料表、报价册、投标响应等材料做初步风险筛查与参数核实，输出可定位、可判定、可闭环的结构化问题清单。用于辅助项目团队在合同交底、设计联络、到货验收前有重点地复核，不替代人工评审与法律意见。
-version: 1.3.0
+version: 1.4.0
 category: 合同审查 / 技术合规 / 风险控制
 tags: [合同审查, 技术规格书, 弱电集成, 参数核实, 数量核对, 风险识别, 验收标准, 质保售后]
 platform: neutral
@@ -41,6 +41,7 @@ platform: neutral
 | `rules/glossary.md` | 弱电/轨道业务术语表 | 术语不确定时 |
 | `templates/output-schema.json` | 7 字段输出契约（强制） | 输出时 |
 | `templates/issue-list-template.md` | 问题清单主模板与填写规范 | 输出时 |
+| `templates/manual-check-sheet.md` | 人工对照核查表（15 列，技能初判与人工结论同表对照） | 输出与复核时 |
 | `templates/issue-record.yaml` | 单条问题记录样例 | 输出时 |
 | `templates/auxiliary-tables.md` | 项目基线表 / 数量核对表 | 建基线、核算时 |
 | `templates/coverage-ledger.md` | 全量覆盖台账（187 条逐项结论） | 输出时（强制） |
@@ -55,7 +56,8 @@ platform: neutral
 | `guard/canonical.py` | 确定性内核：归一化、稳定排序、稳定编号、指纹 | 运行开始与输出时 |
 | `guard/validate.py` | 一致性校验 C1~C5：字段/台账/互证/指纹 | 输出前强制 |
 | `guard/evolve.py` | 进化提案校验、A/B/C 分级、五道门、原子落盘 | 发布配置变更时 |
-| `guard/selftest.py` | 确定性与门禁回归自检（34 项） | 改动 guard 后 |
+| `guard/selftest.py` | 确定性与门禁回归自检（36 项） | 改动 guard 后 |
+| `guard/manual.py` | 人工对照：字段完整性、等级口径、对照表列一致性校验 | 改动规则或模板后 |
 | `guard/golden.py` | 黄金集加载、校验与评分（召回/误报/等级一致/覆盖） | 发布前回测时 |
 | `guard/versions.py` | 配置版本化：shadow / released / current 指针与回滚 | 发布与回滚时 |
 | `guard/evolve_cli.py` | 进化命令行：validate / score / shadow / release / rollback / status | 发布配置变更时 |
@@ -133,6 +135,9 @@ platform: neutral
 - 判定结论枚举：符合 / 存在风险 / 待核验 / 不适用。
 - 风险等级枚举：高 / 中（待核验）/ 低 / 不适用。
 - 每条问题须标注证据来源与判定依据，可在原文定位；页码为估算值，不用于精确定位。
+- **判定依据必须带规则集前缀与规则版本**：如 `RISK-A01 @ 1.4.0 + sha256:f312a223d51d`；裸编号 `P02`、`R05` 不得单独使用。
+- **每条问题须给出 3~5 条关键核查点**：按「看什么 / 去哪看 / 判定阈值」书写，禁止只写「请核实」「注意风险」。
+- **人工对照核查表为强制交付物**：按 `templates/manual-check-sheet.md` 的 15 列输出，逐条覆盖 187 项；技能初判与人工核查结论同表并列，差异须标注类型（技能漏报 / 技能误报 / 口径分歧）。
 - **覆盖台账为强制交付物**：187 条（RISK 108 + QTY 16 + PARAM 63）每条必须在 `templates/coverage-ledger.md` 占一行并给出结论；仅输出问题条目、不出台账，视为未完成审查（用于兑现 G1）。
 - 允许追加扩展字段（状态、置信度、命中方式、规则版本、实际责任人、关闭时间、证据文件），均为可选，缺失不构成输出错误；7 个核心字段仍不可删减、改名或换序。
 
@@ -173,7 +178,7 @@ platform: neutral
 1. **异常先声明**：解析/读取失败时按 `rules/parsing.md` 的 E-01~E-08 处置，禁止静默跳过或臆测补全；任何降级都必须写入报告「解析质量声明」。
 2. **材料门槛**：齐备度不足时按 `rules/inputs.md` 5.4 阻断全量审查，先出材料缺口清单。
 3. **编号消歧**：对外引用一律使用 `RISK-` / `QTY-` / `PARAM-` 前缀，避免 `R05`、`P02`、`G01` 同号（见 `rules/indexes.md` A.4）。
-4. **结构自检**：改动规则或模板后运行 `python verify_skill.py`，须全部通过；校验项包括文件存在性、规则条数与编号唯一性、枚举一致性、交叉引用可解析、占位符闭环、黄金集索引一致性、进化白名单可解析、MANIFEST 一致性。
+4. **结构自检**：改动规则或模板后运行 `python verify_skill.py`，须全部通过；校验项包括文件存在性、规则条数与编号唯一性、枚举一致性、交叉引用可解析、占位符闭环、黄金集索引一致性、进化白名单可解析、人工对照字段与列一致性、MANIFEST 一致性。
 5. **规则指纹**：报告概览须给出 `{{RULESET_CHECKSUM}}`，算法见 `PORTING.md` 1.1，可用 `python verify_skill.py --checksum` 生成。
 6. **确定性与一致性**：输出前按 `guard/validate.py` 执行 C1~C5 校验；产物须附 `run_manifest`（输入/参数/规则/产物四类指纹），提交前用 `python verify_skill.py --run <输出目录>` 复核；改动 `guard/` 后运行 `python guard/selftest.py`，须全部通过。
 

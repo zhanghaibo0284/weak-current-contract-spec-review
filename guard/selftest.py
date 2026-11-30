@@ -27,6 +27,7 @@ from canonical import (
 from evolve import apply_proposal, gate, validate_proposal
 from golden import load_and_validate, score_suite
 from versions import read_current, release, rollback, stage_shadow
+from manual import load_rules, summary, validate, validate_sheet
 from validate import (
     manifest_core,
     validate_cross_products,
@@ -283,6 +284,18 @@ def main() -> int:
         check("E4 旧版本目录保留",
               (Path(td) / "versions" / "released" / "1.3.1" / "config.json").is_file()
               and (Path(td) / "versions" / "released" / "1.3.2" / "config.json").is_file())
+
+    # T6 人工对照：字段完整、等级口径、对照表列一致
+    manual_root = Path(__file__).resolve().parent.parent
+    manual_records = load_rules(manual_root)
+    manual_stats = summary(manual_records)
+    check("T6 人工对照字段完整",
+          manual_stats["total"] == 187
+          and manual_stats["consequence_filled"] == 171
+          and manual_stats["counts"] == {"合同风险": 108, "数量配比": 16, "参数核实": 63})
+    check("T6 人工对照等级口径",
+          validate(manual_records) == []
+          and validate_sheet(manual_root / "templates" / "manual-check-sheet.md") == [])
 
     print()
     print("汇总: %d 项检查, %d 失败" % (CHECKS, len(FAILS)))

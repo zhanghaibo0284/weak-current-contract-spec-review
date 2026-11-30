@@ -21,6 +21,7 @@ weak-current-contract-spec-review/
 │   ├── evolve.py
 │   ├── evolve_cli.py
 │   ├── golden.py
+│   ├── manual.py
 │   ├── selftest.py
 │   ├── validate.py
 │   └── versions.py
@@ -58,6 +59,7 @@ weak-current-contract-spec-review/
     ├── coverage-ledger.md
     ├── coverage-schema.json
     ├── issue-list-template.md
+    ├── manual-check-sheet.md
     ├── issue-record.yaml
     ├── output-schema.json
     ├── review-report.md
@@ -65,22 +67,23 @@ weak-current-contract-spec-review/
     └── run-manifest.schema.json
 ```
 
-共 38 个文件，合计 3398 行（不含 MANIFEST.md 自身）。
+共 39 个文件，合计 3531 行（不含 MANIFEST.md 自身）。
 
 ## 2. 逐文件内容索引
 
 | 路径 | 行数 | 字节 | 校验和（SHA-256 前 12 位） | 职责 | 来源 |
 |---|---|---|---|---|---|
 | `PORTING.md` | 94 | 8403 | `93def1a883a1` | 占位符目录、按平台形态的替换要点、校验和算法、回测建议 | 重新组织 + 本次补充 |
-| `README.md` | 204 | 9267 | `b68eef7056cf` | 目录说明 / 安装部署 / 快速上手 | 重新组织 |
-| `INSTALL.md` | 107 | 4491 | `495ea580f08a` | 安装指南：文件清单、目标路径、安装提示词、校验与失败判据 | 新增 |
-| `SKILL.md` | 202 | 15574 | `e0eae325d911` | 标准 skill 唯一入口：触发/目标/流程/输出/硬约束 + 健壮性自检 | 重新组织 |
-| `verify_skill.py` | — | — | — | 结构一致性校验器与校验和生成器（37 项） | 新增 |
+| `README.md` | 205 | 9709 | `b23f6659ab6b` | 目录说明 / 安装部署 / 快速上手 | 重新组织 |
+| `INSTALL.md` | 107 | 4536 | `eac27eb49c20` | 安装指南：文件清单、目标路径、安装提示词、校验与失败判据 | 新增 |
+| `SKILL.md` | 207 | 16432 | `d24dd19848bd` | 标准 skill 唯一入口：触发/目标/流程/输出/硬约束 + 健壮性自检 | 重新组织 |
+| `verify_skill.py` | — | — | — | 结构一致性校验器与校验和生成器（40 项） | 新增 |
 | `templates/run-manifest.schema.json` | 66 | 1926 | `dd1c71786cfe` | 运行清单契约：输入/参数/规则/产物四类指纹 | 新增 |
 | `guard/canonical.py` | 124 | 4049 | `8001a2b5dbd4` | 确定性内核：归一化、稳定排序、稳定编号、三类指纹 | 新增 |
 | `guard/validate.py` | 92 | 3630 | `71949ecc21c8` | 一致性校验 C1~C5：字段/台账/互证/指纹 | 新增 |
 | `guard/evolve.py` | 187 | 7094 | `176fca181ab5` | 进化提案校验、A/B/C 分级、五道门、原子落盘 | 新增 |
-| `guard/selftest.py` | 293 | 11153 | `a19da6bded82` | 确定性与进化门禁回归自检（34 项） | 新增 |
+| `guard/selftest.py` | 306 | 11847 | `09aede596d9e` | 确定性与进化门禁回归自检（36 项） | 新增 |
+| `guard/manual.py` | 149 | 5491 | `042b249ec1ee` | 人工对照：187 条字段完整性、等级口径、对照表列一致性 | 新增 |
 | `guard/golden.py` | 176 | 6871 | `44ed2e9a0906` | 黄金集加载、校验、召回/误报/等级/覆盖评分 | 新增 |
 | `guard/versions.py` | 207 | 6397 | `05b5d7bb54ce` | 配置版本化：shadow/released/current 指针与回滚 | 新增 |
 | `guard/evolve_cli.py` | 153 | 5289 | `4b6669ac6328` | 进化命令行：validate/score/shadow/release/rollback/status | 新增 |
@@ -90,11 +93,11 @@ weak-current-contract-spec-review/
 | `evolve/golden/cases/G-001.json` | 76 | 1781 | `0b2578bebb71` | 匿名化种子用例：轨道交通通信（11 行期望） | 新增 |
 | `evolve/golden/cases/G-002.json` | 67 | 1567 | `903b3968e73d` | 匿名化种子用例：楼宇智能化（9 行期望） | 新增 |
 | `evolve/golden/cases/G-003.json` | 77 | 1778 | `ae6573334587` | 匿名化种子用例：既有弱电改造（11 行期望） | 新增 |
-| `rules/adjudication.md` | 79 | 9771 | `a4c18c98f8ef` | 六类异常判定、3 个综合判定范式、召回优先词表 | 原 `SKILL.md` 第 9 章 |
+| `rules/adjudication.md` | 125 | 13910 | `fb1bb8a468c5` | 六类异常判定、3 个综合判定范式、召回优先词表、人工对照核查口径 | 原 `SKILL.md` 第 9 章 + 本次补充 9.4 |
 | `rules/capability.md` | 91 | 7523 | `51e7c53d5de9` | 能力定位、适用/不适用场景、接入约定 | 原 `SKILL.md` 第 1~4 章与 12.3 节 |
 | `rules/checkitems-parameter.md` | 145 | 38266 | `f80dd5f769c5` | 设备参数核实项 63 条（P01~P63 / 14 组） | 原 `SKILL.md` 第 8.3 节 |
 | `rules/checkitems-quantity.md` | 31 | 9605 | `c739febd3fe4` | 数量配比核查项 16 条（R01~R16） | 原 `SKILL.md` 第 8.2 节 |
-| `rules/checkitems-risk.md` | 228 | 65788 | `cfd7fd17903b` | 合同风险检查项 108 条（20 类 A~T） | 原 `SKILL.md` 第 8.1 节 |
+| `rules/checkitems-risk.md` | 228 | 76711 | `aebb47e0ba80` | 合同风险检查项 108 条（20 类 A~T），含异常信号、可能后果、核查方法 | 原 `SKILL.md` 第 8.1 节 + 人工对照补齐可能后果 |
 | `rules/config.json` | 195 | 5932 | `aac4e1a9da8e` | 机器可读配置：阈值/词表/档位/状态/校验和规范 | 重新组织 + 本次扩展 |
 | `rules/configuration.md` | 61 | 3792 | `ff07effc4e88` | 可配置项清单与规则外置结构（人读版） | 原 `SKILL.md` 第 12 章 |
 | `rules/cross-checks.md` | 25 | 2279 | `3bd3e9040158` | 7 组贯穿性交叉检查，引用带规则集前缀 | 原 `SKILL.md` 第 8.4 节 |
@@ -107,12 +110,13 @@ weak-current-contract-spec-review/
 | `rules/rule-record.schema.json` | 87 | 1911 | `4534f4001236` | 单条规则的数据结构 | 重新组织 |
 | `rules/severity.md` | 56 | 4269 | `ac2c0f6c5038` | 三级定义、待核验语义、升级规则、结论/等级消歧 | 原 `SKILL.md` 第 7 章 + 本次修正 |
 | `rules/standards-index.md` | 84 | 4227 | `b5ad0ed4075f` | 常用标准规范基线与现行性核对方法 | 新增 |
-| `rules/workflow.md` | 130 | 9556 | `9f2982af24e2` | 六步流程、判定分支、角色、复核闭环、异常处理、状态机 | 原 `SKILL.md` 第 10 章 + 本次补充 |
+| `rules/workflow.md` | 132 | 9880 | `3bd26129be35` | 六步流程、判定分支、角色、复核闭环、异常处理、状态机 | 原 `SKILL.md` 第 10 章 + 本次补充 |
 | `templates/auxiliary-tables.md` | 25 | 967 | `e56ac50435c6` | 项目基线表、数量核对表 | 原 `SKILL.md` 第 11.2 节 |
 | `templates/cost-model.md` | 64 | 3521 | `1f1f3f276f56` | 影响分析量化公式库 | 新增 |
 | `templates/coverage-ledger.md` | 91 | 4478 | `d392b74b55e0` | 187 条逐项结论台账（G1 强制交付物） | 新增 |
 | `templates/coverage-schema.json` | 143 | 4584 | `83a3a7168f4d` | 覆盖台账字段契约与条件约束 | 新增 |
 | `templates/issue-list-template.md` | 65 | 5031 | `65d2fb603e9e` | 7 字段主模板、清单表头、填写示例、扩展字段、常见错误 | 原 `SKILL.md` 第 11.1 节 + 本次补齐 |
+| `templates/manual-check-sheet.md` | 79 | 5858 | `02811cd9f58c` | 15 列人工对照表：关键核查点、技能初判、人工结论、闭环与规则依据 | 按人工调整表扩展 |
 | `templates/issue-record.yaml` | 13 | 1407 | `44b586662bc9` | 单条问题记录样例 | 原 `SKILL.md` 第 11 章 |
 | `templates/output-schema.json` | 131 | 4641 | `4868cae25a70` | 7 字段输出契约 + 7 个可选扩展字段 + 等级使用约束 | 重新组织 + 本次扩展 |
 | `templates/review-report.md` | 33 | 2220 | `f15f3ca86cba` | 评审报告 10 节骨架、页码提示语、边界声明占位 | 原 `SKILL.md` 第 11.2 节 |
@@ -163,7 +167,7 @@ weak-current-contract-spec-review/
 
 | 文件 | 主要章节 |
 |---|---|
-| `rules/adjudication.md` | 9.1 六类异常、9.2 三个案例、9.3 话术词表（带规则集前缀） |
+| `rules/adjudication.md` | 9.1 六类异常、9.2 三个案例、9.3 话术词表、9.4 人工对照核查口径 |
 | `rules/capability.md` | 1 能力概览、2 适用场景、3 触发条件、4 审查目标、12.3 接入约定 |
 | `rules/checkitems-risk.md` | 8.1 合同风险 108 条（A~T 共 20 类） |
 | `rules/checkitems-quantity.md` | 8.2 数量配比 16 条 |
@@ -176,6 +180,7 @@ weak-current-contract-spec-review/
 | `rules/glossary.md` | 系统架构 / 冗余 / 数量 / 网络 / 机房 / 合同流程 |
 | `rules/configuration.md` | 12.1 可配置项、12.2 外置结构、12.3 接入约定 |
 | `templates/issue-list-template.md` | 7 字段、表头、示例、扩展字段、常见错误 |
+| `templates/manual-check-sheet.md` | 15 列人工对照表、结论等级对照、关键核查点写法、人工推翻处理 |
 | `templates/rfi-list.md` | 材料缺口清单、RFI、版本差异、交付节奏 |
 | `templates/cost-model.md` | 变量、公式表、输出写法、禁止行为 |
 
@@ -196,6 +201,8 @@ weak-current-contract-spec-review/
 | 异常码 E-01~E-08 | 8 | 8 | PASS |
 | 占位符登记 | 31 | 31 | PASS |
 | 黄金集用例 | 3 | 3 | PASS |
+| 人工对照字段（可能后果/影响） | 171 | 171 | PASS |
+| 人工对照表列 | 15 | 15 | PASS |
 | 进化 A 类白名单键 | 8 | 8 | PASS |
 
 **总体：全部通过（以 `python verify_skill.py` 输出为准）**
@@ -224,6 +231,7 @@ weak-current-contract-spec-review/
 | 第 9 章 常见问题判定依据 | `rules/adjudication.md` |
 | 第 10 章 审查流程 | `rules/workflow.md`（概览见 `SKILL.md` 第 4 节） |
 | 第 11.1 节 问题清单主模板 | `templates/issue-list-template.md` + `templates/issue-record.yaml` |
+| 人工对照核查表 | `templates/manual-check-sheet.md` + `rules/adjudication.md` 9.4 |
 | 第 11.2 节 辅助模板 | `templates/auxiliary-tables.md` + `templates/review-report.md` |
 | 第 12 章 配置化与平台中立约定 | `rules/configuration.md`（人读）+ `rules/config.json`（机器读） |
 | 第 13 章 边界与声明 | `rules/limitations.md` |
